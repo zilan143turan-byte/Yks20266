@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>YKS 2026 — Çalışma Merkezi</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#060811;--s1:#0d0e1a;--s2:#13152a;--s3:#191b30;
+  --b1:#1f2240;--b2:#282b4a;
+  --trk:#f0c040;--mat:#6090ff;--fen:#30d090;--red:#ff4d4d;--ai:#b57bff;
+  --txt:#cdd0f0;--mut:#4a4d70;--wht:#eef0ff;
+}
+html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%;}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;display:flex;flex-direction:column;}
+.app{display:flex;height:100vh;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sb{width:210px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;}
+.sb-logo{padding:1.1rem 1rem 0.8rem;border-bottom:1px solid var(--b1);}
+.sb-logo-t{font-size:1.2rem;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,var(--trk),var(--fen));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sb-logo-s{font-size:0.6rem;color:var(--mut);margin-top:2px;font-family:'JetBrains Mono',monospace;letter-spacing:1px;}
+.sb-nav{flex:1;padding:0.6rem 0.5rem;display:flex;flex-direction:column;gap:3px;overflow-y:auto;}
+.sb-btn{display:flex;align-items:center;gap:9px;padding:0.58rem 0.8rem;border-radius:9px;border:1px solid transparent;background:none;color:var(--mut);font-family:'Outfit',sans-serif;font-size:0.81rem;font-weight:600;cursor:pointer;width:100%;text-align:left;transition:all 0.15s;}
+.sb-btn:hover{background:var(--s2);color:var(--txt);}
+.sb-btn.active{background:var(--s2);color:var(--wht);border-color:var(--b2);}
+.sb-icon{font-size:0.88rem;width:20px;text-align:center;}
+.sb-cd{margin:0.5rem;padding:0.8rem;background:var(--s2);border:1px solid var(--b1);border-radius:10px;}
+.sb-cd-l{font-size:0.55rem;font-family:'JetBrains Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:3px;}
+.sb-cd-n{font-size:1.4rem;font-weight:900;font-family:'JetBrains Mono',monospace;background:linear-gradient(135deg,var(--trk),var(--fen));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.sb-cd-s{font-size:0.6rem;color:var(--mut);margin-top:2px;}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;}
+.main::-webkit-scrollbar{width:4px;}
+.main::-webkit-scrollbar-thumb{background:var(--b2);border-radius:10px;}
+.pg{display:none;padding:1.5rem;max-width:920px;animation:pgIn 0.3s ease;}
+.pg.active{display:block;}
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sli{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── ORTAK ── */
+.pg-h{margin-bottom:1.2rem;}
+.pg-t{font-size:1.55rem;font-weight:800;color:var(--wht);}
+.pg-s{font-size:0.78rem;color:var(--mut);margin-top:3px;}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:13px;padding:1.1rem;margin-bottom:1rem;}
+.sec-h{display:flex;align-items:center;gap:8px;margin-bottom:0.8rem;}
+.sec-ht{font-size:0.8rem;font-weight:700;color:var(--wht);white-space:nowrap;}
+.sec-hl{flex:1;height:1px;background:var(--b1);}
+.inp{background:var(--s2);border:1px solid var(--b1);border-radius:8px;color:var(--txt);font-family:'Outfit',sans-serif;font-size:0.83rem;padding:0.5rem 0.7rem;outline:none;transition:border-color 0.2s;width:100%;}
+.inp:focus{border-color:var(--ai);}
+.inp-t:focus{border-color:var(--trk)!important;}
+.inp-m:focus{border-color:var(--mat)!important;}
+.inp-f:focus{border-color:var(--fen)!important;}
+textarea.inp{resize:vertical;line-height:1.6;}
+.btn{border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-weight:700;cursor:pointer;padding:0.5rem 1.1rem;font-size:0.81rem;transition:all 0.15s;}
+.btn:hover{filter:brightness(1.1);}
+.btn:disabled{opacity:0.42;cursor:not-allowed;filter:none;}
+.btn-fen{background:var(--fen);color:#0a1a12;}
+.btn-ai{background:linear-gradient(135deg,var(--ai),var(--mat));color:#fff;}
+.btn-ghost{background:none;border:1px solid var(--b1);color:var(--mut);}
+.btn-ghost:hover{border-color:var(--b2);color:var(--txt);}
+.btn-danger{background:none;border:1px solid rgba(255,77,77,0.3);color:var(--red);}
+.btn-danger:hover{background:var(--red);color:#fff;}
+.tag{font-family:'JetBrains Mono',monospace;font-size:0.63rem;padding:0.13rem 0.46rem;border-radius:5px;font-weight:700;}
+.tag-t{background:rgba(240,192,64,0.1);color:var(--trk);}
+.tag-m{background:rgba(96,144,255,0.1);color:var(--mat);}
+.tag-f{background:rgba(48,208,144,0.1);color:var(--fen);}
+.tag-ai{background:rgba(181,123,255,0.1);color:var(--ai);border:1px solid rgba(181,123,255,0.2);}
+.empty{text-align:center;color:var(--mut);font-size:0.8rem;padding:1.5rem 0;}
+
+/* ── API KEY UYARISI ── */
+.api-banner{background:rgba(181,123,255,0.08);border:1px solid rgba(181,123,255,0.25);border-radius:11px;padding:1rem;margin-bottom:1rem;display:flex;align-items:flex-start;gap:10px;}
+.api-banner-icon{font-size:1.2rem;flex-shrink:0;}
+.api-banner-text{flex:1;}
+.api-banner-title{font-size:0.82rem;font-weight:700;color:var(--ai);margin-bottom:4px;}
+.api-banner-sub{font-size:0.76rem;color:var(--mut);line-height:1.5;}
+.api-banner-link{color:var(--ai);text-decoration:underline;cursor:pointer;}
+
+/* ── SAYAÇ ── */
+.cd-hero{text-align:center;padding:2rem 0 1.4rem;}
+.cd-lbl{font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:5px;color:var(--mut);text-transform:uppercase;margin-bottom:6px;}
+.cd-big{font-size:clamp(2.8rem,6vw,5rem);font-weight:900;background:linear-gradient(135deg,var(--trk),#fff,var(--fen));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;letter-spacing:-1px;}
+.cd-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--trk);border:1px solid rgba(240,192,64,0.25);padding:0.22rem 0.85rem;border-radius:20px;margin-top:6px;}
+.cd-boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin-bottom:1.2rem;}
+.cd-box{background:var(--s1);border:1px solid var(--b1);border-radius:13px;padding:1.1rem 0.5rem;text-align:center;position:relative;overflow:hidden;transition:transform 0.2s;}
+.cd-box:hover{transform:translateY(-3px);}
+.cd-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--trk),var(--fen));}
+.cd-box-n{font-family:'JetBrains Mono',monospace;font-size:2.3rem;font-weight:700;color:var(--wht);line-height:1;}
+.cd-box-l{font-family:'JetBrains Mono',monospace;font-size:0.52rem;letter-spacing:3px;color:var(--mut);text-transform:uppercase;margin-top:4px;}
+.cd-prog-top{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--mut);font-family:'JetBrains Mono',monospace;margin-bottom:5px;}
+.cd-prog-bar{height:4px;background:var(--s2);border-radius:10px;overflow:hidden;margin-bottom:1.2rem;}
+.cd-prog-fill{height:100%;background:linear-gradient(90deg,var(--trk),var(--fen));border-radius:10px;transition:width 1s ease;}
+.motiv-card{background:linear-gradient(135deg,rgba(240,192,64,0.05),rgba(48,208,144,0.05));border:1px solid var(--b1);border-radius:13px;padding:1.2rem;text-align:center;}
+.motiv-txt{font-size:0.92rem;font-weight:500;line-height:1.75;transition:opacity 0.3s;}
+
+/* ── GÜNLÜK PLAN ── */
+.target-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin-bottom:1rem;}
+.tcard{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:1rem;position:relative;overflow:hidden;transition:transform 0.15s;}
+.tcard:hover{transform:translateY(-2px);}
+.tcard-bar{position:absolute;top:0;left:0;right:0;height:2px;}
+.tcard-l{font-family:'JetBrains Mono',monospace;font-size:0.55rem;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:3px;}
+.tcard-n{font-size:0.85rem;font-weight:700;margin-bottom:0.6rem;}
+.tcard-row{display:flex;align-items:baseline;gap:4px;}
+.tcard-row input{width:46px;background:var(--s2);border:1px solid var(--b1);border-radius:7px;color:var(--wht);font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;padding:0.18rem 0.3rem;text-align:center;outline:none;}
+.tcard-row span{color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:0.8rem;}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.85rem;margin-bottom:1rem;}
+.plan-col{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:1rem;}
+.col-hd{display:flex;align-items:center;gap:6px;margin-bottom:0.75rem;}
+.dot{border-radius:50%;}
+.col-ht{font-weight:700;font-size:0.82rem;}
+.t-list{display:flex;flex-direction:column;gap:4px;}
+.t-item{display:flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:0.44rem 0.58rem;cursor:pointer;transition:all 0.12s;animation:sli 0.25s ease both;}
+.t-item:hover{filter:brightness(1.1);}
+.t-item.done{opacity:0.34;}
+.t-item.done .t-nm{text-decoration:line-through;}
+.t-chk{border-radius:3px;border:1.5px solid;flex-shrink:0;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:all 0.12s;}
+.t-item.done .t-chk{background:var(--fen)!important;border-color:var(--fen)!important;}
+.t-chk-i{display:none;color:#0a1a12;pointer-events:none;}
+.t-item.done .t-chk-i{display:block;}
+.t-nm{font-size:0.77rem;flex:1;pointer-events:none;}
+.t-del{background:none;border:none;color:transparent;cursor:pointer;font-size:0.66rem;padding:0 2px;transition:color 0.12s;}
+.t-item:hover .t-del{color:var(--mut);}
+.t-del:hover{color:var(--red)!important;}
+.add-row{display:flex;gap:4px;margin-top:6px;}
+.add-inp{flex:1;background:var(--s2);border:1px dashed var(--b2);border-radius:7px;color:var(--txt);font-family:'Outfit',sans-serif;font-size:0.75rem;padding:0.36rem 0.52rem;outline:none;transition:border 0.15s;}
+.add-inp:focus{border-style:solid;}
+.add-inp-t:focus{border-color:var(--trk);}
+.add-inp-m:focus{border-color:var(--mat);}
+.add-inp-f:focus{border-color:var(--fen);}
+.add-plus{background:none;border:none;cursor:pointer;color:var(--txt);font-size:0.9rem;opacity:0.38;transition:all 0.15s;padding:0 2px;}
+.add-plus:hover{opacity:1;transform:scale(1.2);}
+
+/* ── DENEME ── */
+.dn-name-row{display:flex;gap:8px;margin-bottom:0.85rem;}
+.dn-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:0.85rem;}
+.dn-fl{display:flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:0.57rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.dn-dy{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.dn-iw{display:flex;flex-direction:column;gap:2px;}
+.dn-sl{font-size:0.6rem;color:var(--mut);text-align:center;font-family:'JetBrains Mono',monospace;}
+.dn-res{display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem;margin-top:0.85rem;}
+.dn-rc{border-radius:10px;padding:0.78rem;text-align:center;border:1px solid;}
+.dn-rc-l{font-family:'JetBrains Mono',monospace;font-size:0.55rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.dn-rc-n{font-family:'JetBrains Mono',monospace;font-size:1.7rem;font-weight:700;line-height:1;}
+.dn-rc-d{font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--mut);margin-top:2px;}
+.dn-rc-v{font-size:0.65rem;font-weight:700;margin-top:3px;}
+.gi{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:0.8rem 0.9rem;margin-bottom:7px;cursor:pointer;transition:border-color 0.15s;animation:sli 0.25s ease;}
+.gi:hover,.gi.open{border-color:var(--b2);}
+.gi-top{display:flex;align-items:center;gap:0.7rem;}
+.gi-info{flex:1;}
+.gi-nm{font-weight:600;font-size:0.83rem;}
+.gi-dt{font-family:'JetBrains Mono',monospace;font-size:0.61rem;color:var(--mut);margin-top:2px;}
+.gi-nets{display:flex;gap:4px;flex-wrap:wrap;}
+.gi-del{background:none;border:none;color:transparent;cursor:pointer;font-size:0.7rem;padding:3px;transition:color 0.12s;}
+.gi:hover .gi-del{color:var(--mut);}
+.gi-del:hover{color:var(--red)!important;}
+.gi-arr{font-size:0.68rem;color:var(--mut);transition:transform 0.2s;}
+.gi.open .gi-arr{transform:rotate(180deg);}
+.gi-detail{display:none;margin-top:0.7rem;padding-top:0.7rem;border-top:1px solid var(--b1);}
+.gi.open .gi-detail{display:block;}
+.gi-dg{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;}
+.gi-di{background:var(--s1);border:1px solid var(--b1);border-radius:8px;padding:0.6rem;text-align:center;}
+.gi-di-l{font-size:0.6rem;color:var(--mut);font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:3px;}
+.gi-di-n{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;}
+.gi-di-d{font-size:0.61rem;color:var(--mut);font-family:'JetBrains Mono',monospace;margin-top:1px;}
+
+/* ── FEN / TÜRKÇE ÖZETLERİ ── */
+.ozet-tabs{display:flex;gap:6px;margin-bottom:1.1rem;flex-wrap:wrap;}
+.ozet-tab{background:var(--s1);border:1px solid var(--b1);border-radius:8px;color:var(--mut);font-family:'Outfit',sans-serif;font-size:0.8rem;font-weight:600;padding:0.46rem 1rem;cursor:pointer;transition:all 0.15s;}
+.ozet-tab.active-t{border-color:var(--trk);color:var(--trk);background:rgba(240,192,64,0.08);}
+.ozet-tab.active-m{border-color:var(--mat);color:var(--mat);background:rgba(96,144,255,0.08);}
+.ozet-tab.active-f{border-color:var(--fen);color:var(--fen);background:rgba(48,208,144,0.08);}
+.konu-card{background:var(--s1);border:1px solid var(--b1);border-radius:12px;overflow:hidden;margin-bottom:0.7rem;transition:border-color 0.15s;}
+.konu-card.open{border-color:var(--b2);}
+.konu-head{display:flex;align-items:center;gap:9px;padding:0.88rem 1rem;cursor:pointer;user-select:none;}
+.konu-icon{font-size:1.05rem;}
+.konu-title{font-weight:700;font-size:0.88rem;flex:1;}
+.konu-count{font-size:0.6rem;font-family:'JetBrains Mono',monospace;padding:0.12rem 0.44rem;border-radius:4px;}
+.konu-arr{font-size:0.68rem;color:var(--mut);transition:transform 0.2s;}
+.konu-card.open .konu-arr{transform:rotate(180deg);}
+.konu-body{display:none;border-top:1px solid var(--b1);padding:0.85rem 1rem;background:var(--s2);}
+.konu-card.open .konu-body{display:block;}
+.madde{display:flex;gap:8px;margin-bottom:8px;font-size:0.82rem;line-height:1.6;}
+.madde-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:8px;}
+
+/* ── AI SORU ÇÖZÜCÜ ── */
+.ai-modes{display:flex;gap:5px;margin-bottom:0.82rem;flex-wrap:wrap;}
+.ai-mode-btn{background:var(--s2);border:1px solid var(--b1);border-radius:8px;color:var(--mut);font-family:'Outfit',sans-serif;font-size:0.76rem;font-weight:600;padding:0.4rem 0.82rem;cursor:pointer;transition:all 0.15s;}
+.ai-mode-btn.active{border-color:var(--ai);color:var(--ai);background:rgba(181,123,255,0.07);}
+.ai-subjs{display:flex;gap:5px;margin-bottom:0.88rem;flex-wrap:wrap;}
+.ai-sj{background:var(--s2);border:1px solid var(--b1);border-radius:7px;color:var(--mut);font-family:'Outfit',sans-serif;font-size:0.73rem;font-weight:600;padding:0.36rem 0.8rem;cursor:pointer;transition:all 0.15s;}
+.ai-sj.s-t{border-color:var(--trk);color:var(--trk);background:rgba(240,192,64,0.08);}
+.ai-sj.s-m{border-color:var(--mat);color:var(--mat);background:rgba(96,144,255,0.08);}
+.ai-sj.s-f{border-color:var(--fen);color:var(--fen);background:rgba(48,208,144,0.08);}
+
+/* Fotoğraf alanı */
+.photo-area{border:2px dashed var(--b2);border-radius:10px;padding:1.2rem;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:8px;position:relative;min-height:100px;display:flex;align-items:center;justify-content:center;}
+.photo-area:hover{border-color:var(--ai);background:rgba(181,123,255,0.04);}
+.photo-area.loaded{border-color:var(--fen);border-style:solid;cursor:default;}
+.photo-file{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.photo-area.loaded .photo-file{pointer-events:none;}
+.photo-preview{max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;display:block;margin:0 auto;}
+.photo-clear{background:none;border:1px solid rgba(255,77,77,0.3);color:var(--red);font-family:'Outfit',sans-serif;font-size:0.7rem;padding:0.22rem 0.65rem;border-radius:6px;cursor:pointer;margin-top:7px;pointer-events:all;}
+.photo-placeholder{display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;}
+.photo-ph-icon{font-size:1.8rem;}
+.photo-ph-txt{font-size:0.78rem;color:var(--mut);}
+.photo-ph-txt span{color:var(--ai);font-weight:600;}
+
+/* AI cevap */
+.ai-resp{background:var(--s2);border:1px solid rgba(181,123,255,0.2);border-radius:11px;padding:0.95rem;margin-top:0.88rem;display:none;animation:pgIn 0.3s ease;}
+.ai-resp.show{display:block;}
+.ai-resp-hd{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.ai-resp-icon{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--ai),var(--fen));display:flex;align-items:center;justify-content:center;font-size:0.68rem;flex-shrink:0;}
+.ai-resp-lbl{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:2px;color:var(--ai);}
+.ai-resp-body{font-size:0.83rem;line-height:1.78;white-space:pre-wrap;}
+.loading-dots{display:flex;gap:4px;align-items:center;}
+.loading-dots span{width:5px;height:5px;border-radius:50%;background:var(--ai);animation:dp 1.2s ease-in-out infinite;}
+.loading-dots span:nth-child(2){animation-delay:.2s;}
+.loading-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dp{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+
+.hist-item{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:0.8rem;margin-bottom:6px;cursor:pointer;transition:border-color 0.15s;animation:sli 0.25s ease;}
+.hist-item:hover,.hist-item.open{border-color:rgba(181,123,255,0.25);}
+.hist-top{display:flex;align-items:center;gap:6px;}
+.hist-q{font-size:0.77rem;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.hist-item.open .hist-q{-webkit-line-clamp:unset;}
+.hist-ans{display:none;margin-top:7px;padding-top:7px;border-top:1px solid var(--b1);font-size:0.77rem;color:var(--mut);line-height:1.68;white-space:pre-wrap;}
+.hist-item.open .hist-ans{display:block;}
+.hist-del{background:none;border:none;color:transparent;cursor:pointer;font-size:0.7rem;transition:color 0.12s;}
+.hist-item:hover .hist-del{color:var(--mut);}
+.hist-del:hover{color:var(--red)!important;}
+.hist-arr{font-size:0.68rem;color:var(--mut);margin-left:auto;transition:transform 0.2s;}
+.hist-item.open .hist-arr{transform:rotate(180deg);}
+
+/* ── AYARLAR ── */
+.api-key-card{background:linear-gradient(135deg,rgba(181,123,255,0.06),rgba(96,144,255,0.06));border:1px solid rgba(181,123,255,0.2);border-radius:13px;padding:1.2rem;margin-bottom:1rem;}
+.api-key-title{font-size:0.88rem;font-weight:700;color:var(--wht);margin-bottom:0.5rem;display:flex;align-items:center;gap:7px;}
+.api-key-sub{font-size:0.76rem;color:var(--mut);margin-bottom:0.9rem;line-height:1.6;}
+.api-key-sub a{color:var(--ai);}
+.api-key-row{display:flex;gap:8px;}
+.api-key-inp{flex:1;background:var(--s2);border:1px solid var(--b2);border-radius:8px;color:var(--txt);font-family:'JetBrains Mono',monospace;font-size:0.78rem;padding:0.5rem 0.75rem;outline:none;letter-spacing:1px;}
+.api-key-inp:focus{border-color:var(--ai);}
+.api-status{display:flex;align-items:center;gap:6px;margin-top:0.6rem;font-size:0.75rem;}
+.api-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+@media(max-width:680px){
+  .sb{width:54px;}
+  .sb-logo-t,.sb-logo-s,.sb-btn span,.sb-cd{display:none;}
+  .sb-btn{justify-content:center;padding:0.65rem;}
+  .sb-icon{width:auto;}
+  .pg{padding:1rem 0.8rem;}
+  .target-grid,.plan-grid,.dn-fields,.dn-res,.gi-dg{grid-template-columns:1fr;}
+  .cd-boxes{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-t">YKS</div>
+    <div class="sb-logo-s">2026 · ÇALIŞMA MERKEZİ</div>
+  </div>
+  <nav class="sb-nav">
+    <button class="sb-btn active" data-page="sayac"><span class="sb-icon">⏱</span><span>Geri Sayım</span></button>
+    <button class="sb-btn" data-page="plan"><span class="sb-icon">📋</span><span>Günlük Plan</span></button>
+    <button class="sb-btn" data-page="deneme"><span class="sb-icon">📊</span><span>Deneme Analizi</span></button>
+    <button class="sb-btn" data-page="fen"><span class="sb-icon">🔬</span><span>Fen Özetleri</span></button>
+    <button class="sb-btn" data-page="turkce"><span class="sb-icon">📖</span><span>Türkçe Kurallar</span></button>
+    <button class="sb-btn" data-page="ai"><span class="sb-icon">🤖</span><span>AI Soru Çözücü</span></button>
+    <button class="sb-btn" data-page="ayarlar"><span class="sb-icon">⚙️</span><span>Ayarlar</span></button>
+  </nav>
+  <div class="sb-cd">
+    <div class="sb-cd-l">Kalan</div>
+    <div class="sb-cd-n" id="sbGun">---</div>
+    <div class="sb-cd-s">gün kaldı</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ══ SAYAÇ ══ -->
+<div class="pg active" id="page-sayac">
+  <div class="cd-hero">
+    <div class="cd-lbl">YKS 2026 — Geri Sayım</div>
+    <div class="cd-big">YKS'YE</div>
+    <div class="cd-badge" id="cdBadge">📅 14 Haziran 2026</div>
+  </div>
+  <div class="cd-boxes">
+    <div class="cd-box"><div class="cd-box-n" id="cdGun">---</div><div class="cd-box-l">Gün</div></div>
+    <div class="cd-box"><div class="cd-box-n" id="cdSaat">--</div><div class="cd-box-l">Saat</div></div>
+    <div class="cd-box"><div class="cd-box-n" id="cdDk">--</div><div class="cd-box-l">Dakika</div></div>
+    <div class="cd-box"><div class="cd-box-n" id="cdSn">--</div><div class="cd-box-l">Saniye</div></div>
+  </div>
+  <div class="cd-prog-top"><span>Ocak 2026</span><span id="cdPct">0%</span><span>YKS 🎯</span></div>
+  <div class="cd-prog-bar"><div class="cd-prog-fill" id="cdFill" style="width:0%"></div></div>
+  <div class="motiv-card">
+    <div class="motiv-txt" id="motivTxt"></div>
+    <button class="btn btn-ghost" style="margin-top:0.8rem;font-size:0.73rem;" id="motivBtn">✨ Yeni söz</button>
+  </div>
+</div>
+
+<!-- ══ GÜNLÜK PLAN ══ -->
+<div class="pg" id="page-plan">
+  <div class="pg-h"><div class="pg-t">Günlük Plan</div><div class="pg-s" id="planDate"></div></div>
+  <div class="target-grid">
+    <div class="tcard"><div class="tcard-bar" style="background:var(--trk)"></div><div class="tcard-l">Hedef Net</div><div class="tcard-n" style="color:var(--trk)">📖 Türkçe / Edebiyat</div><div class="tcard-row"><input type="number" id="trkTarget" value="28" min="0" max="40"><span>/40</span></div></div>
+    <div class="tcard"><div class="tcard-bar" style="background:var(--mat)"></div><div class="tcard-l">Hedef Net</div><div class="tcard-n" style="color:var(--mat)">📐 Matematik</div><div class="tcard-row"><input type="number" id="matTarget" value="25" min="0" max="40"><span>/40</span></div></div>
+    <div class="tcard"><div class="tcard-bar" style="background:var(--fen)"></div><div class="tcard-l">Hedef Net</div><div class="tcard-n" style="color:var(--fen)">🔬 Fen Bilimleri</div><div class="tcard-row"><input type="number" id="fenTarget" value="30" min="0" max="40"><span>/40</span></div></div>
+  </div>
+  <div class="sec-h"><span class="sec-ht">📋 Bugünkü Konular</span><div class="sec-hl"></div></div>
+  <div class="plan-grid">
+    <div class="plan-col"><div class="col-hd"><div class="dot" style="width:7px;height:7px;background:var(--trk);box-shadow:0 0 5px var(--trk)"></div><span class="col-ht">Türkçe/Edebiyat</span></div><div class="t-list" id="trkList"></div><div class="add-row"><input class="add-inp add-inp-t" id="trkAdd" placeholder="Konu ekle…"><button class="add-plus" data-t="trk">＋</button></div></div>
+    <div class="plan-col"><div class="col-hd"><div class="dot" style="width:7px;height:7px;background:var(--mat);box-shadow:0 0 5px var(--mat)"></div><span class="col-ht">Matematik</span></div><div class="t-list" id="matList"></div><div class="add-row"><input class="add-inp add-inp-m" id="matAdd" placeholder="Konu ekle…"><button class="add-plus" data-t="mat">＋</button></div></div>
+    <div class="plan-col"><div class="col-hd"><div class="dot" style="width:7px;height:7px;background:var(--fen);box-shadow:0 0 5px var(--fen)"></div><span class="col-ht">Fen Bilimleri</span></div><div class="t-list" id="fenList"></div><div class="add-row"><input class="add-inp add-inp-f" id="fenAdd" placeholder="Konu ekle…"><button class="add-plus" data-t="fen">＋</button></div></div>
+  </div>
+  <div class="card"><div class="sec-h"><span class="sec-ht">📝 Notlar</span><div class="sec-hl"></div></div><textarea class="inp" id="notesArea" rows="3" placeholder="Bugün öğrendiklerini, zorlandığın noktaları not et…"></textarea></div>
+  <div style="text-align:center;padding-bottom:1.5rem;"><button class="btn btn-danger" id="resetBtn">🗑 Günü Sıfırla</button></div>
+</div>
+
+<!-- ══ DENEME ANALİZİ ══ -->
+<div class="pg" id="page-deneme">
+  <div class="pg-h"><div class="pg-t">Deneme Analizi</div><div class="pg-s">Her dersin netini gir, detaylı analiz al.</div></div>
+  <div class="card">
+    <div style="font-weight:700;font-size:0.82rem;color:var(--wht);margin-bottom:0.85rem;">➕ Yeni Deneme Ekle</div>
+    <div class="dn-name-row"><input class="inp" id="deneAd" placeholder="Deneme adı (ör: Körfez TYT #3)"><button class="btn btn-fen" id="ekleBtn">Kaydet ✓</button></div>
+    <div class="dn-fields">
+      <div><div class="dn-fl" style="color:var(--trk)"><div class="dot" style="width:6px;height:6px;background:var(--trk)"></div>Türkçe/Edebiyat</div><div class="dn-dy"><div class="dn-iw"><input class="inp inp-t" type="number" id="trkD" placeholder="D" min="0" max="40" style="text-align:center;font-family:'JetBrains Mono',monospace"><div class="dn-sl">Doğru</div></div><div class="dn-iw"><input class="inp inp-t" type="number" id="trkY" placeholder="Y" min="0" max="40" style="text-align:center;font-family:'JetBrains Mono',monospace"><div class="dn-sl">Yanlış</div></div></div></div>
+      <div><div class="dn-fl" style="color:var(--mat)"><div class="dot" style="width:6px;height:6px;background:var(--mat)"></div>Matematik</div><div class="dn-dy"><div class="dn-iw"><input class="inp inp-m" type="number" id="matD" placeholder="D" min="0" max="40" style="text-align:center;font-family:'JetBrains Mono',monospace"><div class="dn-sl">Doğru</div></div><div class="dn-iw"><input class="inp inp-m" type="number" id="matY" placeholder="Y" min="0" max="40" style="text-align:center;font-family:'JetBrains Mono',monospace"><div class="dn-sl">Yanlış</div></div></div></div>
+      <div><div class="dn-fl" style="color:var(--fen)"><div class="dot" style="width:6px;height:6px;background:var(--fen)"></div>Fen Bilimleri</div><div class="dn-dy"><div class="dn-iw"><input class="inp inp-f" type="number" id="fenD" placeholder="D" min="0" max="40" style="text-align:center;font-family:'JetBrains Mono',monospace"><div class="dn-sl">Doğru</div></div><div class="dn-iw"><input class="inp inp-f" type="number" id="fenY" placeholder="Y" min="0" max="40" style="text-align:center;font-family:'JetBrains Mono',monospace"><div class="dn-sl">Yanlış</div></div></div></div>
+    </div>
+    <div class="dn-res">
+      <div class="dn-rc" style="background:rgba(240,192,64,0.08);border-color:rgba(240,192,64,0.18)"><div class="dn-rc-l" style="color:var(--trk)">Türkçe Net</div><div class="dn-rc-n" style="color:var(--trk)" id="trkRN">—</div><div class="dn-rc-d" id="trkRD">—</div><div class="dn-rc-v" id="trkRV"></div></div>
+      <div class="dn-rc" style="background:rgba(96,144,255,0.08);border-color:rgba(96,144,255,0.18)"><div class="dn-rc-l" style="color:var(--mat)">Matematik Net</div><div class="dn-rc-n" style="color:var(--mat)" id="matRN">—</div><div class="dn-rc-d" id="matRD">—</div><div class="dn-rc-v" id="matRV"></div></div>
+      <div class="dn-rc" style="background:rgba(48,208,144,0.08);border-color:rgba(48,208,144,0.18)"><div class="dn-rc-l" style="color:var(--fen)">Fen Net</div><div class="dn-rc-n" style="color:var(--fen)" id="fenRN">—</div><div class="dn-rc-d" id="fenRD">—</div><div class="dn-rc-v" id="fenRV"></div></div>
+    </div>
+  </div>
+  <div class="card"><div style="font-weight:700;font-size:0.82rem;color:var(--wht);margin-bottom:0.85rem;">📁 Geçmiş Denemeler</div><div id="gecmisWrap"><div class="empty">Henüz deneme eklenmedi.</div></div></div>
+</div>
+
+<!-- ══ FEN ÖZETLERİ ══ -->
+<div class="pg" id="page-fen">
+  <div class="pg-h"><div class="pg-t">Fen Özetleri</div><div class="pg-s">Fizik, Kimya, Biyoloji — önemli konular ve formüller</div></div>
+  <div class="ozet-tabs">
+    <button class="ozet-tab active-m" data-ders="fizik" data-ak="active-m">⚡ Fizik</button>
+    <button class="ozet-tab" data-ders="kimya" data-ak="active-f">🧪 Kimya</button>
+    <button class="ozet-tab" data-ders="biyoloji" data-ak="active-t">🦠 Biyoloji</button>
+  </div>
+  <div id="fenKonular"></div>
+</div>
+
+<!-- ══ TÜRKÇE YAZIM KURALLARI ══ -->
+<div class="pg" id="page-turkce">
+  <div class="pg-h"><div class="pg-t">Türkçe Yazım Kuralları</div><div class="pg-s">Yazım yanlışları, noktalama ve dikkat edilmesi gerekenler</div></div>
+  <div id="turkceKonular"></div>
+</div>
+
+<!-- ══ AI SORU ÇÖZÜCÜ ══ -->
+<div class="pg" id="page-ai">
+  <div class="pg-h"><div class="pg-t">AI Soru Çözücü</div><div class="pg-s">Yaz veya fotoğraf çek → AI adım adım çözsün</div></div>
+  <div id="apiWarning" style="display:none" class="api-banner">
+    <div class="api-banner-icon">⚠️</div>
+    <div class="api-banner-text">
+      <div class="api-banner-title">API Key Gerekli</div>
+      <div class="api-banner-sub">AI özelliğini kullanmak için <b>Ayarlar</b> sekmesinden API key girmen gerekiyor.<br>Ücretsiz key almak için: <span class="api-banner-link" onclick="document.querySelector('[data-page=ayarlar]').click()">console.anthropic.com</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="font-weight:700;font-size:0.85rem;color:var(--wht)">🤖 AI Asistan</span><span class="tag tag-ai">CLAUDE</span></div>
+    <div style="font-size:0.77rem;color:var(--mut);margin-bottom:0.85rem">Mod ve ders seç, başla. Fotoğraf da atabilirsin!</div>
+    <div class="ai-modes">
+      <button class="ai-mode-btn active" data-mode="coz">📝 Soruyu yazarım</button>
+      <button class="ai-mode-btn" data-mode="foto">📷 Fotoğraf ile sor</button>
+      <button class="ai-mode-btn" data-mode="sor">🎯 AI soru sorsun</button>
+    </div>
+    <div class="ai-subjs">
+      <button class="ai-sj s-t" data-subj="trk">📖 Türkçe</button>
+      <button class="ai-sj" data-subj="mat">📐 Matematik</button>
+      <button class="ai-sj" data-subj="fen">🔬 Fen</button>
+    </div>
+    <div id="modeCoz">
+      <textarea class="inp" id="aiSoru" rows="4" placeholder="Soruyu buraya yaz… (Ctrl+Enter ile gönder)&#10;Örn: '2x + 5 = 13 denkleminde x kaçtır?'"></textarea>
+      <button class="btn btn-ai" id="cozBtn" style="margin-top:8px">🔍 Çözümü Göster</button>
+    </div>
+    <div id="modeFoto" style="display:none">
+      <div class="photo-area" id="photoArea">
+        <input type="file" class="photo-file" id="photoFile" accept="image/*" capture="environment">
+        <div class="photo-placeholder" id="photoPlaceholder">
+          <div class="photo-ph-icon">📷</div>
+          <div class="photo-ph-txt">Fotoğraf seç veya çek<br><span>Tıkla</span></div>
+        </div>
+        <div id="photoLoaded" style="display:none">
+          <img id="photoPreview" class="photo-preview" src="" alt="">
+          <div style="margin-top:7px;font-size:0.74rem;color:var(--fen)">✓ Fotoğraf yüklendi</div>
+          <button class="photo-clear" id="photoClear">✕ Kaldır</button>
+        </div>
+      </div>
+      <textarea class="inp" id="aiSoruFoto" rows="2" placeholder="İsteğe bağlı: Ek açıklama (ör: Bu soruyu adım adım çöz)" style="margin-bottom:8px"></textarea>
+      <button class="btn btn-ai" id="fotoCozBtn">📷 Fotoğrafı Çöz</button>
+    </div>
+    <div id="modeSor" style="display:none">
+      <input class="inp" id="aiKonu" placeholder="Konu gir (ör: İntegral, Kimyasal Denge…) ya da boş bırak" style="margin-bottom:8px">
+      <button class="btn btn-ai" id="sorBtn">✨ Soru Sor</button>
+    </div>
+    <div class="ai-resp" id="aiResp">
+      <div class="ai-resp-hd"><div class="ai-resp-icon">✦</div><div class="ai-resp-lbl">AI CEVABI</div></div>
+      <div class="ai-resp-body" id="aiRespBody"></div>
+    </div>
+  </div>
+  <div class="card"><div style="font-weight:700;font-size:0.82rem;color:var(--wht);margin-bottom:0.85rem">📚 Çözülen Sorular</div><div id="aiHistWrap"><div class="empty">Henüz soru çözülmedi.</div></div></div>
+</div>
+
+<!-- ══ AYARLAR ══ -->
+<div class="pg" id="page-ayarlar">
+  <div class="pg-h"><div class="pg-t">Ayarlar</div><div class="pg-s">API key ve uygulama ayarları</div></div>
+  <div class="api-key-card">
+    <div class="api-key-title">🔑 Anthropic API Key</div>
+    <div class="api-key-sub">
+      AI Soru Çözücü özelliğini kullanmak için Anthropic API key'i gereklidir.<br>
+      Key'ini buraya gir — sadece bu cihazda saklanır, hiçbir yere gönderilmez.<br><br>
+      Ücretsiz key almak için: <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → Sign up → API Keys
+    </div>
+    <div class="api-key-row">
+      <input type="password" class="api-key-inp" id="apiKeyInput" placeholder="sk-ant-api03-...">
+      <button class="btn btn-fen" id="apiKeySave">Kaydet</button>
+      <button class="btn btn-ghost" id="apiKeyShow">👁</button>
+    </div>
+    <div class="api-status" id="apiStatus">
+      <div class="api-dot" id="apiDot" style="background:var(--mut)"></div>
+      <span id="apiStatusTxt">Key girilmedi</span>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;font-size:0.82rem;color:var(--wht);margin-bottom:0.85rem">🗑 Veri Yönetimi</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-danger" id="clearAllBtn">Tüm Verileri Sil</button>
+    </div>
+    <div style="font-size:0.74rem;color:var(--mut);margin-top:0.7rem">Tüm konu listeleri, denemeler ve AI geçmişi silinir.</div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ═══════════ YARDIMCILAR ═══════════
+const LS={
+  get(k,d){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch{return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+};
+const calcNet=(d,y)=>Math.round(((+d||0)-(+y||0)/4)*100)*0.01;
+const pad=(n,l=2)=>String(n??'--').padStart(l,'0');
+const fmtNet=n=>n%1===0?String(n):n.toFixed(2);
+const SUBJ={trk:'Türkçe/Edebiyat',mat:'Matematik',fen:'Fen Bilimleri'};
+const COL={trk:'var(--trk)',mat:'var(--mat)',fen:'var(--fen)'};
+const COL_S={trk:'t',mat:'m',fen:'f'};
+
+// ═══════════ NAV ═══════════
+document.querySelectorAll('.sb-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('page-'+btn.dataset.page).classList.add('active');
+    if(btn.dataset.page==='ai') checkApiWarning();
+  });
+});
+
+// ═══════════ SAYAÇ ═══════════
+const YKS=new Date('2026-06-14T09:00:00');
+const MOTIVS=[
+  "Bugün çözdüğün her soru, sınav gününde kazanılmış bir puandır.",
+  "Konuları bitirdin, şimdi sıra pekiştirmekte. Sen yaparsın!",
+  "Net düşük gelebilir ama her gün biraz daha yükselir. Devam et.",
+  "YKS bir maraton. Bugün koşanlar, o günü daha rahat geçirir.",
+  "Yanlış yapmak öğrenmektir. Analiz et ve devam et.",
+  "Kararlılık yeteneği geçer. Sen kararlısın!",
+  "Zorlandığın konu seni büyütüyor. Kaç.",
+  "Matematik ve fen senin silahın. Bugün keskinleştir."
+];
+let mIdx=Math.floor(Math.random()*MOTIVS.length);
+document.getElementById('motivTxt').textContent=MOTIVS[mIdx];
+document.getElementById('motivBtn').addEventListener('click',()=>{
+  const el=document.getElementById('motivTxt');
+  el.style.opacity=0;
+  setTimeout(()=>{mIdx=(mIdx+1)%MOTIVS.length;el.textContent=MOTIVS[mIdx];el.style.opacity=1;},250);
+});
+function tick(){
+  const now=new Date(),diff=YKS-now;
+  if(diff<=0)return;
+  const gun=Math.floor(diff/86400000);
+  document.getElementById('cdGun').textContent=pad(gun,3);
+  document.getElementById('cdSaat').textContent=pad(Math.floor((diff%86400000)/3600000));
+  document.getElementById('cdDk').textContent=pad(Math.floor((diff%3600000)/60000));
+  document.getElementById('cdSn').textContent=pad(Math.floor((diff%60000)/1000));
+  document.getElementById('sbGun').textContent=gun;
+  document.getElementById('cdBadge').textContent=`📅 14 Haziran 2026 · ${gun} gün kaldı`;
+  const yb=new Date('2026-01-01'),pct=Math.min(100,Math.max(0,(now-yb)/(YKS-yb)*100));
+  document.getElementById('cdFill').style.width=pct+'%';
+  document.getElementById('cdPct').textContent=pct.toFixed(1)+'%';
+}
+tick();setInterval(tick,1000);
+
+// ═══════════ GÜNLÜK PLAN ═══════════
+const defTopics={
+  trk:[{name:'Paragraf',done:false},{name:'Dil Bilgisi',done:false}],
+  mat:[{name:'Türev',done:false},{name:'İntegral',done:false}],
+  fen:[{name:'Elektrik',done:false},{name:'Kimyasal Denge',done:false}]
+};
+let topics=LS.get('yks_topics',defTopics);
+function saveTopics(){LS.set('yks_topics',topics);}
+function renderTopics(t){
+  const ul=document.getElementById(t+'List');
+  ul.innerHTML='';
+  topics[t].forEach((item,i)=>{
+    const el=document.createElement('div');
+    el.className='t-item'+(item.done?' done':'');
+    el.style.animationDelay=(i*0.04)+'s';
+    const color=t==='trk'?'var(--trk)':t==='mat'?'var(--mat)':'var(--fen)';
+    el.innerHTML=`<div class="t-chk" style="width:13px;height:13px;border-color:${item.done?'var(--fen)':color+'88'}"><span class="t-chk-i" style="font-size:8px">✓</span></div><span class="t-nm">${item.name}</span><button class="t-del">✕</button>`;
+    el.addEventListener('click',e=>{
+      if(e.target.classList.contains('t-del')){topics[t].splice(i,1);saveTopics();renderTopics(t);return;}
+      topics[t][i].done=!topics[t][i].done;saveTopics();renderTopics(t);
+    });
+    ul.appendChild(el);
+  });
+}
+document.querySelectorAll('.add-plus').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const t=btn.dataset.t,inp=document.getElementById(t+'Add'),v=inp.value.trim();
+    if(!v)return;
+    topics[t].push({name:v,done:false});inp.value='';saveTopics();renderTopics(t);
+  });
+});
+['trk','mat','fen'].forEach(t=>{
+  document.getElementById(t+'Add').addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector(`.add-plus[data-t="${t}"]`).click();});
+});
+const D=new Date();
+const DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const MONS=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+document.getElementById('planDate').textContent=`${DAYS[D.getDay()]}, ${D.getDate()} ${MONS[D.getMonth()]} ${D.getFullYear()}`;
+document.getElementById('notesArea').value=LS.get('yks_notes','');
+['trkTarget','matTarget','fenTarget'].forEach(id=>{
+  const def=id==='trkTarget'?28:id==='matTarget'?25:30;
+  document.getElementById(id).value=LS.get('yks_'+id,def);
+  document.getElementById(id).addEventListener('input',e=>LS.set('yks_'+id,e.target.value));
+});
+document.getElementById('notesArea').addEventListener('input',e=>LS.set('yks_notes',e.target.value));
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(!confirm('Tamamlamalar sıfırlansın mı?'))return;
+  ['trk','mat','fen'].forEach(t=>topics[t].forEach(x=>x.done=false));
+  saveTopics();['trk','mat','fen'].forEach(renderTopics);
+});
+['trk','mat','fen'].forEach(renderTopics);
+
+// ═══════════ DENEME ANALİZİ ═══════════
+let denemeler=LS.get('yks_denemeler',[]);
+function updatePreview(){
+  ['trk','mat','fen'].forEach(s=>{
+    const Dv=document.getElementById(s+'D').value,Yv=document.getElementById(s+'Y').value;
+    const net=(Dv===''&&Yv==='')?null:calcNet(Dv,Yv);
+    const tgt=+document.getElementById(s+'Target').value||0;
+    document.getElementById(s+'RN').textContent=net===null?'—':fmtNet(net);
+    document.getElementById(s+'RD').textContent=net===null?'—':`${Dv||0}D − ${Yv||0}Y`;
+    const vEl=document.getElementById(s+'RV');
+    if(net!==null&&tgt>0){const diff=net-tgt;vEl.style.color=diff>=0?'var(--fen)':'var(--red)';vEl.textContent=(diff>=0?'▲ +':'▼ ')+Math.abs(diff).toFixed(2)+' hedefe göre';}
+    else vEl.textContent='';
+  });
+}
+['trkD','trkY','matD','matY','fenD','fenY'].forEach(id=>document.getElementById(id).addEventListener('input',updatePreview));
+document.getElementById('ekleBtn').addEventListener('click',()=>{
+  const ad=document.getElementById('deneAd').value.trim()||'Deneme #'+(denemeler.length+1);
+  const entry={id:Date.now(),ad,tarih:new Date().toLocaleDateString('tr-TR'),dersler:{
+    trk:{D:+document.getElementById('trkD').value||0,Y:+document.getElementById('trkY').value||0,net:calcNet(document.getElementById('trkD').value,document.getElementById('trkY').value)},
+    mat:{D:+document.getElementById('matD').value||0,Y:+document.getElementById('matY').value||0,net:calcNet(document.getElementById('matD').value,document.getElementById('matY').value)},
+    fen:{D:+document.getElementById('fenD').value||0,Y:+document.getElementById('fenY').value||0,net:calcNet(document.getElementById('fenD').value,document.getElementById('fenY').value)}
+  }};
+  denemeler.unshift(entry);LS.set('yks_denemeler',denemeler);renderGecmis();
+  ['deneAd','trkD','trkY','matD','matY','fenD','fenY'].forEach(id=>document.getElementById(id).value='');
+  updatePreview();
+});
+function renderGecmis(){
+  const wrap=document.getElementById('gecmisWrap');
+  if(!denemeler.length){wrap.innerHTML='<div class="empty">Henüz deneme eklenmedi.</div>';return;}
+  wrap.innerHTML=denemeler.map(d=>`
+    <div class="gi" data-id="${d.id}">
+      <div class="gi-top">
+        <div class="gi-info"><div class="gi-nm">${d.ad}</div><div class="gi-dt">${d.tarih}</div></div>
+        <div class="gi-nets"><span class="tag tag-t">TRK:${d.dersler.trk.net}</span><span class="tag tag-m">MAT:${d.dersler.mat.net}</span><span class="tag tag-f">FEN:${d.dersler.fen.net}</span></div>
+        <button class="gi-del" data-id="${d.id}">✕</button>
+        <span class="gi-arr">▾</span>
+      </div>
+      <div class="gi-detail">
+        <div class="gi-dg">${['trk','mat','fen'].map(s=>`<div class="gi-di"><div class="gi-di-l">${s==='trk'?'📖':s==='mat'?'📐':'🔬'} ${SUBJ[s]}</div><div class="gi-di-n" style="color:${COL[s]}">${fmtNet(d.dersler[s].net)}</div><div class="gi-di-d">${d.dersler[s].D}D / ${d.dersler[s].Y}Y</div></div>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+  wrap.querySelectorAll('.gi').forEach(el=>{
+    el.addEventListener('click',e=>{
+      if(e.target.classList.contains('gi-del'))return;
+      el.classList.toggle('open');
+    });
+  });
+  wrap.querySelectorAll('.gi-del').forEach(btn=>{
+    btn.addEventListener('click',e=>{e.stopPropagation();denemeler=denemeler.filter(x=>x.id!==+btn.dataset.id);LS.set('yks_denemeler',denemeler);renderGecmis();});
+  });
+}
+renderGecmis();
+
+// ═══════════ FEN ÖZETLERİ ═══════════
+const FEN_DATA={
+  fizik:[
+    {icon:'⚡',konu:'Kuvvet ve Hareket',maddeler:['Newton 1. Yasa: Dış kuvvet yoksa cisim durur veya sabit hızla gider.','Newton 2. Yasa: F = m·a (Kuvvet = Kütle × İvme)','Newton 3. Yasa: Her etkiye eşit ve zıt tepki vardır.','Sürtünme kuvveti: f = μ·N (μ: sürtünme katsayısı, N: normal kuvvet)','Ağırlık: G = m·g (g = 10 m/s²)']},
+    {icon:'🔋',konu:'Enerji ve İş',maddeler:['İş: W = F·d·cosθ (birim: Joule)','Kinetik enerji: Ek = ½·m·v²','Potansiyel enerji: Ep = m·g·h','Enerji korunumu: Ek₁ + Ep₁ = Ek₂ + Ep₂','Güç: P = W/t (birim: Watt)']},
+    {icon:'🔌',konu:'Elektrik',maddeler:['Ohm Yasası: V = I·R (Volt = Amper × Ohm)','Seri bağlı dirençler: Rtoplam = R1 + R2 + ...','Paralel bağlı dirençler: 1/Rtoplam = 1/R1 + 1/R2','Elektrik gücü: P = V·I = I²·R','Coulomb Yasası: F = k·q1·q2/r²']},
+    {icon:'🌊',konu:'Dalgalar ve Optik',maddeler:['Dalga hızı: v = λ·f (λ: dalga boyu, f: frekans)','Yansıma: yansıma açısı = gelme açısı','Snell Yasası (Kırılma): n₁·sinθ₁ = n₂·sinθ₂','İnce mercek formülü: 1/f = 1/do + 1/di','Büyütme: M = di/do']},
+    {icon:'🧲',konu:'Manyetizma',maddeler:['Manyetik kuvvet (yük): F = q·v·B·sinθ','Manyetik kuvvet (iletken): F = I·L·B·sinθ','Faraday Yasası: EMK = -ΔΦ/Δt','Sağ el kuralı ile manyetik alan yönü bulunur.','Transformatör: V₁/V₂ = N₁/N₂']}
+  ],
+  kimya:[
+    {icon:'⚛️',konu:'Atom ve Periyodik Tablo',maddeler:['Atom numarası (Z) = proton sayısı = nötr atomda elektron sayısı','Kütle numarası (A) = proton + nötron sayısı','İzotop: Proton sayısı aynı, nötron sayısı farklı atomlar','Periyot (yatay): soldan sağa metalik özellik azalır','Grup (dikey): aynı değerlik elektronu → benzer kimyasal özellik']},
+    {icon:'🔗',konu:'Kimyasal Bağlar',maddeler:['İyonik bağ: metal + ametal → elektron transferi','Kovalent bağ: ametal + ametal → elektron ortaklaşması','Metalik bağ: metal + metal → serbest elektron denizi','Elektronegatiflik farkı > 1.7 → iyonik bağ','Polar kovalent: farklı elektronegatiflik, eşit olmayan paylaşım']},
+    {icon:'⚖️',konu:'Mol ve Stokiyometri',maddeler:['1 mol = 6,02 × 10²³ tanecik (Avogadro sayısı)','n = m/M (n: mol sayısı, m: kütle g, M: molar kütle g/mol)','Standart koşulda 1 mol gaz = 22,4 L','Denklem katsayıları = mol oranlarıdır','Sınırlayan reaktif: miktarı az olan, ürün miktarını belirler']},
+    {icon:'⚡',konu:'Kimyasal Denge',maddeler:['Kd = [ürünler]^katsayı / [reaktifler]^katsayı','Le Chatelier: sisteme müdahale → denge yön değiştirir','Basınç artar → mol sayısı az olan tarafa kayar','Sıcaklık artar → endotermik tarafa kayar','Katalizör: dengeye etki etmez, sadece hızlandırır']},
+    {icon:'🧪',konu:'Asit - Baz',maddeler:['Arrhenius: Asit = H⁺, Baz = OH⁻ veren madde','Bronsted-Lowry: Asit = proton veren, Baz = proton alan','pH = -log[H⁺] → pH < 7: asit, pH = 7: nötr, pH > 7: baz','Kw = [H⁺][OH⁻] = 10⁻¹⁴ (25°C\'de)','Nötralleşme: H⁺ + OH⁻ → H₂O (tuz + su oluşur)']}
+  ],
+  biyoloji:[
+    {icon:'🦠',konu:'Hücre ve Organeller',maddeler:['Prokaryot: zarsız çekirdek, küçük (bakteri, arkea)','Ökaryot: zarlı çekirdek, büyük (hayvan, bitki, mantar)','Mitokondri: ATP üretimi — hücrenin enerji merkezi','Kloroplast: fotosentez → sadece bitki ve alglerde','Ribozom: protein sentezi → tüm hücrelerde (prokaryotta da) bulunur']},
+    {icon:'🔄',konu:'Hücre Bölünmeleri',maddeler:['Mitoz: 2 diploid (2n) hücre → büyüme ve onarım için','Mayoz: 4 haploid (n) hücre → üreme hücreleri için','Mayoz 1: homolog kromozomlar ayrılır (crossing-over gerçekleşir!)','Mayoz 2: kardeş kromatidler ayrılır','İnterfaz S evresi: DNA replikasyonu (eşlenmesi) gerçekleşir']},
+    {icon:'🌿',konu:'Fotosentez ve Solunum',maddeler:['Fotosentez: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (kloroplastta)','Işık reaksiyonları: tilakoidde → ATP + NADPH + O₂ üretilir','Calvin döngüsü: stromada → CO₂ bağlanır, glikoz üretilir','Aerobik solunum: C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + 38 ATP','Glikoliz: sitozolde, oksijensiz, 2 ATP net kazanç']},
+    {icon:'🧬',konu:'Genetik ve Kalıtım',maddeler:['DNA: çift sarmal — adenin-timin, guanin-sitozin eşleşir','Gen: DNA üzerinde kalıtsal bilgi taşıyan bölge','Dominant (baskın) alen: AA veya Aa genotipinde fenotipte görünür','Resesif (çekinik) alen: sadece aa genotipinde görünür','Mendel 1. Yasası: Ayrılma Yasası — gamet oluşumunda aleller ayrılır']},
+    {icon:'🧠',konu:'Sinir ve Hormonal Sistem',maddeler:['Nöron: akson → uyarı iletimi; dendrit → uyarı alımı','Sinaps: nöronlar arası kimyasal iletişim noktası','Refleks yayı: reseptör → duyusal nöron → ara nöron → motor nöron → efektör','Hormon: endokrin bez → kana → hedef organa etki eder','İnsülin: kan şekerini düşürür | Glukagon: kan şekerini yükseltir']}
+  ]
+};
+
+const TURKCE_DATA=[
+  {icon:'🔠',baslik:'Büyük Harf Kullanımı',maddeler:['Cümle başları büyük harfle başlar.','Özel isimler her zaman büyük: Türkiye, İstanbul, Ayşe.','Unvanlar isimden önce büyük: Dr. Ahmet, Prof. Yılmaz.','Yer adları büyük: Karadeniz, Toros Dağları, Boğaziçi.','Milli ve dini bayramlar büyük: Cumhuriyet Bayramı, Ramazan.']},
+  {icon:'🔹',baslik:'Virgül (,) Kullanımı',maddeler:['Sıralamada: Kalem, defter, silgi aldım.','Yan cümle bitiminde: Gelince, konuşuruz.','Ama, fakat, ancak öncesinde: Geldim, ama göremedim.','Zarf grubu öne alınınca: Sabah erkenden, uyandım.','De/da bağlacı öncesinde: O da, ben de geldik.']},
+  {icon:'🔸',baslik:'Nokta (.) Kullanımı',maddeler:['Cümle sonunda kullanılır.','Kısaltmalar: Dr., Prof., vb., ör.','Sıra sayıları: 3. sınıf, 1. madde.','Saat: 09.30, 14.45','NOT: Başlıklarda ve madde başlarında nokta konmaz.']},
+  {icon:'✏️',baslik:'-de/-da ve ki Yazımı',maddeler:['Yer bildiriyorsa ayrı: evde, okulda, masada.','Bağlaç ise ayrı: O da geldi. Ben de bilirim.','ki bağlaç ise ayrı: Biliyorum ki geleceksin.','ki ek ise bitişik: masadaki kitap, evdeki çocuk.','İpucu: ki\'yi çıkar → anlam bozulursa ek, bozulmazsa bağlaç.']},
+  {icon:'🔤',baslik:'Birleşik Kelimeler',maddeler:['Anlam kayması varsa bitişik: gecekondu, çekyat.','Pekiştirmeli sıfatlar bitişik: tertemiz, sapsarı, mosmor.','Soru eki mi/mı ayrı: Geldin mi? Bitti mi?','İki eylemden oluşanlar bitişik: uyuyakalmak, düşüvermek.','Yön+isim tek kelime: ileri, geri, yukarı, aşağı.']},
+  {icon:'🎵',baslik:'Sesli Harf Uyumu',maddeler:['Kalın sıradan (a,ı,o,u) sonra kalın ek: taş-ta, kol-da.','İnce sıradan (e,i,ö,ü) sonra ince ek: ev-de, göz-de.','Düz-dar ünlü uyumu fiil çekiminde önemlidir.','İstisna: anne, kardeş → ek uyumu bozabilir.','Yabancı kelimeler uyuma uymayabilir: kalite-de.']},
+  {icon:'⚠️',baslik:'Sık Yapılan Hatalar',maddeler:['YANLIŞ: hergün → DOĞRU: her gün (ayrı yazılır)','YANLIŞ: birşey → DOĞRU: bir şey (ayrı yazılır)','YANLIŞ: hiçbirşey → DOĞRU: hiçbir şey (ayrı)','YANLIŞ: nasılki → DOĞRU: nasıl ki (ayrı)','YANLIŞ: birbirinden → DOĞRU: birbirinden (doğru ama kontrol et)']}
+];
+
+let fenAcik=null,acikDers='fizik';
+let trkAcik=null;
+
+function renderFen(){
+  const wrap=document.getElementById('fenKonular');
+  const data=FEN_DATA[acikDers];
+  const color=acikDers==='fizik'?'var(--mat)':acikDers==='kimya'?'var(--fen)':'var(--trk)';
+  wrap.innerHTML=data.map((k,i)=>`
+    <div class="konu-card ${fenAcik===i?'open':''}" data-i="${i}">
+      <div class="konu-head">
+        <span class="konu-icon">${k.icon}</span>
+        <span class="konu-title">${k.konu}</span>
+        <span class="konu-count" style="background:${color}15;color:${color}">${k.maddeler.length} madde</span>
+        <span class="konu-arr">▾</span>
+      </div>
+      <div class="konu-body">
+        ${k.maddeler.map(m=>`<div class="madde"><div class="madde-dot" style="background:${color}"></div><span>${m}</span></div>`).join('')}
+      </div>
+    </div>`).join('');
+  wrap.querySelectorAll('.konu-card').forEach(el=>{
+    el.addEventListener('click',()=>{const i=+el.dataset.i;fenAcik=fenAcik===i?null:i;renderFen();});
+  });
+}
+function renderTurkce(){
+  const wrap=document.getElementById('turkceKonular');
+  wrap.innerHTML=TURKCE_DATA.map((k,i)=>`
+    <div class="konu-card ${trkAcik===i?'open':''}" data-i="${i}">
+      <div class="konu-head">
+        <span class="konu-icon">${k.icon}</span>
+        <span class="konu-title">${k.baslik}</span>
+        <span class="konu-count" style="background:rgba(240,192,64,0.12);color:var(--trk)">${k.maddeler.length} kural</span>
+        <span class="konu-arr">▾</span>
+      </div>
+      <div class="konu-body">
+        ${k.maddeler.map(m=>`<div class="madde"><div class="madde-dot" style="background:var(--trk)"></div><span style="${m.startsWith('YANLIŞ')?'color:var(--red);font-weight:600':m.startsWith('DOĞRU')?'color:var(--fen);font-weight:600':''}">${m}</span></div>`).join('')}
+      </div>
+    </div>`).join('');
+  wrap.querySelectorAll('.konu-card').forEach(el=>{
+    el.addEventListener('click',()=>{const i=+el.dataset.i;trkAcik=trkAcik===i?null:i;renderTurkce();});
+  });
+}
+document.querySelectorAll('.ozet-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.ozet-tab').forEach(b=>{b.classList.remove('active-t','active-m','active-f');});
+    btn.classList.add(btn.dataset.ak);
+    acikDers=btn.dataset.ders;fenAcik=null;renderFen();
+  });
+});
+renderFen();renderTurkce();
+
+// ═══════════ AI SORU ÇÖZÜCÜ ═══════════
+let aiMode='coz',aiSubj='trk';
+let aiHist=LS.get('yks_aiHist',[]);
+let photoB64=null;
+
+function checkApiWarning(){
+  const key=LS.get('yks_apiKey','');
+  document.getElementById('apiWarning').style.display=key?'none':'flex';
+}
+
+document.querySelectorAll('.ai-mode-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.ai-mode-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');aiMode=btn.dataset.mode;
+    document.getElementById('modeCoz').style.display=aiMode==='coz'?'block':'none';
+    document.getElementById('modeFoto').style.display=aiMode==='foto'?'block':'none';
+    document.getElementById('modeSor').style.display=aiMode==='sor'?'block':'none';
+    document.getElementById('aiResp').classList.remove('show');
+  });
+});
+document.querySelectorAll('.ai-sj').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.ai-sj').forEach(b=>b.classList.remove('s-t','s-m','s-f'));
+    btn.classList.add('s-'+COL_S[btn.dataset.subj]);aiSubj=btn.dataset.subj;
+  });
+});
+
+// Fotoğraf
+document.getElementById('photoFile').addEventListener('change',function(){
+  const file=this.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    photoB64=ev.target.result.split(',')[1];
+    document.getElementById('photoPreview').src=ev.target.result;
+    document.getElementById('photoPlaceholder').style.display='none';
+    document.getElementById('photoLoaded').style.display='block';
+    document.getElementById('photoArea').classList.add('loaded');
+  };
+  reader.readAsDataURL(file);
+});
+document.getElementById('photoClear').addEventListener('click',e=>{
+  e.stopPropagation();photoB64=null;
+  document.getElementById('photoPreview').src='';
+  document.getElementById('photoPlaceholder').style.display='flex';
+  document.getElementById('photoLoaded').style.display='none';
+  document.getElementById('photoArea').classList.remove('loaded');
+  document.getElementById('photoFile').value='';
+});
+document.getElementById('photoArea').addEventListener('click',function(){
+  if(!this.classList.contains('loaded')) document.getElementById('photoFile').click();
+});
+
+async function callAI(messages,btn){
+  const key=LS.get('yks_apiKey','');
+  if(!key){alert('Lütfen önce Ayarlar sekmesinden API key girin!');return null;}
+  const box=document.getElementById('aiResp'),body=document.getElementById('aiRespBody');
+  box.classList.add('show');
+  body.innerHTML='<div style="display:flex;align-items:center;gap:8px;color:var(--mut);font-size:0.8rem">Düşünüyor <div class="loading-dots"><span></span><span></span><span></span></div></div>';
+  if(btn)btn.disabled=true;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+        system:`Sen YKS'ye hazırlanan Türk lise öğrencilere yardım eden uzman bir öğretmensin. Her zaman Türkçe konuş. Adım adım ve sade açıkla. Matematikte her adımı göster. Türkçe/Edebiyat'ta kural+örnek ver. Fen'de formül+uygulama yap. Maksimum 400 kelime.`,
+        messages})
+    });
+    const data=await res.json();
+    if(data.error){body.textContent='❌ Hata: '+(data.error.message||'Bilinmeyen hata');if(btn)btn.disabled=false;return null;}
+    const text=data.content?.map(c=>c.text||'').join('')||'Cevap alınamadı.';
+    body.textContent=text;if(btn)btn.disabled=false;return text;
+  }catch(e){
+    body.textContent='❌ Bağlantı hatası: '+e.message;if(btn)btn.disabled=false;return null;
+  }
+}
+function addHist(entry){
+  aiHist.unshift({id:Date.now(),tarih:new Date().toLocaleDateString('tr-TR'),...entry});
+  if(aiHist.length>40)aiHist=aiHist.slice(0,40);
+  LS.set('yks_aiHist',aiHist);renderHist();
+}
+document.getElementById('cozBtn').addEventListener('click',async()=>{
+  const q=document.getElementById('aiSoru').value.trim();if(!q)return;
+  const btn=document.getElementById('cozBtn');
+  const text=await callAI([{role:'user',content:`YKS ${SUBJ[aiSubj]} sorusu:\n\n"${q}"\n\nAdım adım çöz ve açıkla.`}],btn);
+  if(text)addHist({subj:aiSubj,mode:'coz',soru:q,cevap:text});
+});
+document.getElementById('aiSoru').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.ctrlKey)document.getElementById('cozBtn').click();});
+document.getElementById('fotoCozBtn').addEventListener('click',async()=>{
+  if(!photoB64){alert('Lütfen önce fotoğraf yükle!');return;}
+  const not=document.getElementById('aiSoruFoto').value.trim();
+  const btn=document.getElementById('fotoCozBtn');
+  const content=[
+    {type:'image',source:{type:'base64',media_type:'image/jpeg',data:photoB64}},
+    {type:'text',text:`YKS ${SUBJ[aiSubj]} sorusu. ${not||'Bu soruyu adım adım çöz ve açıkla.'}`}
+  ];
+  const text=await callAI([{role:'user',content}],btn);
+  if(text)addHist({subj:aiSubj,mode:'foto',soru:'📷 Fotoğraflı soru'+(not?' — '+not:''),cevap:text});
+});
+document.getElementById('sorBtn').addEventListener('click',async()=>{
+  const konu=document.getElementById('aiKonu').value.trim();
+  const btn=document.getElementById('sorBtn');
+  const prompt=konu?`YKS ${SUBJ[aiSubj]} dersinden "${konu}" konusunda AYT düzeyinde bir soru sor. Önce soruyu yaz, sonra cevabı ve çözüm adımlarını ver.`:`YKS ${SUBJ[aiSubj]} dersinden AYT düzeyinde rastgele bir soru sor. Önce soruyu yaz, sonra cevabı ve çözüm adımlarını ver.`;
+  const text=await callAI([{role:'user',content:prompt}],btn);
+  if(text)addHist({subj:aiSubj,mode:'sor',soru:konu||'Rastgele soru',cevap:text});
+});
+function renderHist(){
+  const wrap=document.getElementById('aiHistWrap');
+  if(!aiHist.length){wrap.innerHTML='<div class="empty">Henüz soru çözülmedi.</div>';return;}
+  wrap.innerHTML=aiHist.map(item=>`
+    <div class="hist-item" data-id="${item.id}">
+      <div class="hist-top">
+        <span class="tag tag-${COL_S[item.subj]}">${SUBJ[item.subj]}</span>
+        <span style="font-size:0.64rem;color:var(--mut);font-family:'JetBrains Mono',monospace">${item.mode==='coz'?'📝':item.mode==='foto'?'📷':'🎯'}</span>
+        <span style="font-size:0.62rem;color:var(--mut);margin-left:2px">${item.tarih}</span>
+        <button class="hist-del" data-id="${item.id}">✕</button>
+        <span class="hist-arr">▾</span>
+      </div>
+      <div class="hist-q">${item.soru}</div>
+      <div class="hist-ans">${item.cevap}</div>
+    </div>`).join('');
+  wrap.querySelectorAll('.hist-item').forEach(el=>el.addEventListener('click',e=>{if(e.target.classList.contains('hist-del'))return;el.classList.toggle('open');}));
+  wrap.querySelectorAll('.hist-del').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();aiHist=aiHist.filter(x=>x.id!==+btn.dataset.id);LS.set('yks_aiHist',aiHist);renderHist();}));
+}
+renderHist();
+
+// ═══════════ AYARLAR ═══════════
+const apiKeyInp=document.getElementById('apiKeyInput');
+const savedKey=LS.get('yks_apiKey','');
+if(savedKey){apiKeyInp.value=savedKey;updateApiStatus(true);}
+function updateApiStatus(has){
+  document.getElementById('apiDot').style.background=has?'var(--fen)':'var(--mut)';
+  document.getElementById('apiStatusTxt').textContent=has?'✓ API key kaydedildi':'Key girilmedi';
+}
+document.getElementById('apiKeySave').addEventListener('click',()=>{
+  const k=apiKeyInp.value.trim();
+  if(!k){alert('Geçerli bir API key girin!');return;}
+  LS.set('yks_apiKey',k);updateApiStatus(true);
+  document.getElementById('apiWarning').style.display='none';
+  alert('✓ API key kaydedildi!');
+});
+document.getElementById('apiKeyShow').addEventListener('click',()=>{
+  apiKeyInp.type=apiKeyInp.type==='password'?'text':'password';
+});
+document.getElementById('clearAllBtn').addEventListener('click',()=>{
+  if(!confirm('Tüm veriler silinsin mi? (API key silinmez)'))return;
+  ['yks_topics','yks_denemeler','yks_aiHist','yks_notes'].forEach(k=>localStorage.removeItem(k));
+  topics=JSON.parse(JSON.stringify(defTopics));denemeler=[];aiHist=[];
+  ['trk','mat','fen'].forEach(renderTopics);renderGecmis();renderHist();
+  alert('Veriler temizlendi.');
+});
+</script>
+</body>
+</html>
